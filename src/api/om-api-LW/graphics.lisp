@@ -319,26 +319,34 @@
 
 
 (defun om-string-size (str font)
+  #-lispworks (declare (ignore str font))
+  #+lispworks
   (if str
       (multiple-value-bind (left top right bottom)
           (gp::get-string-extent
            *dummy-view* str
            (gp::find-best-font *dummy-view* font))
         (values (round (- right left)) (- bottom top)))
-    (values 0 0)))
+    (values 0 0))
+  #-lispworks
+  (values 0 0))
 
 ; (om-string-size "--" (om-def-font :large))
 ; (om-string-wrap "azertyuiop qsdfghjklm wxcvbn" 10 (om-def-font :large))
 
 (defun om-string-wrap (str width font)
   (declare (special *curstream* *dummy-view*))
+  #-lispworks (declare (ignore width font))
+  #+lispworks
   (let* ((view (or *curstream* *dummy-view*))
          (w (max width (om-string-size "--" font))))
     (capi::wrap-text-for-pane
      view str
      :visible-width w
      :font (gp::find-best-font view font)
-     )))
+     ))
+  #-lispworks
+  (list str))
 
 
 (defparameter *def-font*
